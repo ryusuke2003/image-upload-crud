@@ -28,8 +28,14 @@ func main() {
 	e := echo.New()
 	e.Use(middleware.RequestLogger())
 	e.Use(middleware.Recover())
+	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
+		AllowOrigins: []string{"http://localhost:5173"},
+		AllowMethods: []string{"GET", "POST", "PATCH", "DELETE"},
+	}))
 
 	e.POST("/images", imageHandler.PostImage)
+	e.GET("/images", imageHandler.GetAllImages)
+	// e.GET("/images/:id", imageHandler.GetImage)
 
 	e.Logger.Fatal(e.Start(":8080"))
 }
