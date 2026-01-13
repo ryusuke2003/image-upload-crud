@@ -1,15 +1,35 @@
 package main
 
 import (
-	"net/http"
+	"log"
 
+	"example.com/image-crud/backend/handler"
+	"example.com/image-crud/backend/internal/db"
+	"example.com/image-crud/backend/internal/model"
+	"example.com/image-crud/backend/repository"
 	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
 )
 
 func main() {
+	conn, err := db.Open()
+	if err != nil {
+		log.Fatalf("failed to connect database: %v", err)
+	}
+
+	if err := conn.AutoMigrate(&model.Image{}); err != nil {
+		log.Fatalf("failed to migrate: %v", err)
+	}
+
+	imageRepo := repository.NewImageRepository(conn)
+
+	imageHandler := handler.NewImageHandler(imageRepo)
+
 	e := echo.New()
-	e.GET("/", func(c echo.Context) error {
-		return c.String(http.StatusOK, "Hello World")
-	})
+	e.Use(middleware.RequestLogger())
+	e.Use(middleware.Recover())
+
+	e.POST("/images", imageHandler.PostImage)
+
 	e.Logger.Fatal(e.Start(":8080"))
 }
