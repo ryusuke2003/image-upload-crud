@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    container_name: image-upload-crud-db
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: appdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  
+  api:
+    build:
+      context: ./backend
+    container_name: app-api
+    environment:
+      DB_DSN: "host=db user=app password=app dbname=appdb port=5432 sslmode=disable TimeZone=Asia/Tokyo"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:
+
+
