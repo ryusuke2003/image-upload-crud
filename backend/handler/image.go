@@ -48,3 +48,14 @@ func (h *ImageHandler) PostImage(c echo.Context) error {
 
 	return c.JSON(http.StatusCreated, image)
 }
+
+func (h *ImageHandler) GetAllImages(c echo.Context) error {
+	var images []model.Image
+	if err := h.repo.FindAll(&images); err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "failed to find images",
+		})
+	}
+	return c.JSON(http.StatusOK, images)
+}
+
